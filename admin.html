@@ -232,13 +232,7 @@
     }).catch(function(){msg('Không tải được lịch sử', 'Kiểm tra kết nối.', '<button class="btn" onclick="renderOverview()">Quay lại danh sách</button>')});
   }
 
-  function wrongOf(a){
-    if (!a.total || String(a.id).indexOf('Chép chính tả') === 0 || a.wrong == null || !a.row) return null;
-    if (a.score >= a.total) return [];
-    var w = String(a.wrong).trim();
-    if (!w || /^không có/i.test(w)) return [];
-    return w.split(',').map(function(x){return x.trim()}).filter(Boolean);
-  }
+  
   function chart(att){
     var pts = att.filter(function(a){return a.total > 0}).slice(-30), n = pts.length;
     if (!n) return '<p class="muted">Chưa có phần chấm tự động để vẽ biểu đồ.</p>';
@@ -304,14 +298,16 @@
       h += '</section>';
     }
 
-    CUR.att = att; CUR.user = u;
-    h += '<section class="panel"><h2>Các lần làm gần đây</h2><p class="muted" style="margin-top:-6px">Điểm chỉ tính phần có đáp án chuẩn. Bấm “Xem câu sai” để xem các câu học viên đã làm sai.</p><div class="scroll"><table><thead><tr><th>Thời gian</th><th>Chuyên đề</th><th>Điểm phần tự động</th><th>Tự luận</th><th>Thời lượng</th><th>Câu sai</th></tr></thead><tbody>';
+        CUR.att = att; CUR.user = u;
+    h += '<section class="panel"><h2>Các lần làm gần đây</h2><p class="muted" style="margin-top:-6px">Điểm chỉ tính phần có đáp án chuẩn. Bấm “Xem chi tiết” để xem bài làm và cảnh báo giám sát.</p><div class="scroll"><table><thead><tr><th>Thời gian</th><th>Chuyên đề</th><th>Điểm phần tự động</th><th>Tự luận</th><th>Thời lượng</th><th>Chi tiết</th></tr></thead><tbody>';
     for (var i = att.length - 1; i >= Math.max(0, att.length - 30); i--) {
-      var a = att[i], p = pct(a), w = wrongOf(a), cell;
-      if (w === null) cell = '<span class="muted">–</span>';
-      else if (!w.length) cell = '<span class="muted">Không sai câu nào</span>';
-      else cell = '<button type="button" class="lnk" data-k="' + i + '">Xem ' + w.length + ' câu sai ›</button>';
+      var a = att[i], p = pct(a);
+      var isDict = a.kind === 'dictation' || String(a.id).indexOf('Chép chính tả') === 0;
+      var cell = (!a.row || isDict)
+        ? '<span class="muted">–</span>'
+        : '<button type="button" class="lnk" data-k="' + i + '">Xem chi tiết ›</button>';
       h += '<tr><td class="muted">' + esc(fmtDate(a.t)) + '</td><td class="n">' + esc(nm(a.id)) + '</td>' +
+
            '<td>' + (p === null ? '<span class="muted">Chờ chấm</span>' : '<span class="pill" style="background:' + col(p) + '">' + a.score + '/' + a.total + ' · ' + p + '%</span>') + '</td>' +
            '<td>' + (a.manualPending ? '<span class="muted">Chờ chấm</span>' : '—') + '</td><td>' + fmtDur(a.dur) + '</td><td>' + cell + '</td></tr>';
     }
