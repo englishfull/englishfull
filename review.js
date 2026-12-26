@@ -142,13 +142,18 @@
   var wrong = parseWrong(d.wrong), ans = d.ans || {};
   var h = ''; // 🔹 Đã khởi tạo biến h ở đây
 
-  // 1. Khung Cảnh báo Giám sát (Hiện ở trên cùng nếu có vi phạm)
-  if (ans._exits && ans._exits.count > 0) {
+    // 1. Khung Cảnh báo Giám sát (Hiện ở trên cùng nếu có vi phạm)
+  var exitCount = ans._exits ? Number(ans._exits.count) : 0;
+  if (!isFinite(exitCount)) exitCount = 0;
+
+  if (exitCount > 0) {
+    var exitLogs = Array.isArray(ans._exits.logs) ? ans._exits.logs : [];
     h += '<div style="background:#fff1f2; border:1px solid #fecdd3; color:#9f1239; padding:12px 16px; border-radius:10px; margin-bottom:16px; font-size:0.9rem;">' +
-         '<div style="font-weight:bold; font-size:1rem; margin-bottom:4px;">🚨 CẢNH BÁO GIÁM SÁT: Học sinh đã rời khỏi màn hình ' + ans._exits.count + ' lần!</div>' +
-         '<div><b>Các thời điểm thoát:</b> ' + ans._exits.logs.join(' | ') + '</div>' +
+         '<div style="font-weight:bold; font-size:1rem; margin-bottom:4px;">🚨 CẢNH BÁO GIÁM SÁT: Học sinh đã rời khỏi màn hình ' + exitCount + ' lần!</div>' +
+         '<div><b>Các thời điểm thoát:</b> ' + exitLogs.map(esc).join(' | ') + '</div>' +
          '</div>';
   }
+
 
   // 2. Trường hợp học sinh không làm sai câu nào
   if (!wrong.length) {
