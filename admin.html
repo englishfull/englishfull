@@ -222,6 +222,7 @@
 
   /* ---------- Chi tiết một học viên ---------- */
   function openUser(sub){
+     CUR.sub = sub;
     msg('Đang tải lịch sử...', '');
     post({action: 'adminUser', sub: sub}).then(function(d){
       if (!d || !d.ok) {

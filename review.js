@@ -232,30 +232,36 @@
   setBody(h);
 
   var saveBtn = document.getElementById('efrvSaveGrade');
-  if (saveBtn) {
+    if (saveBtn) {
     saveBtn.onclick = function () {
-      var num = Number(document.getElementById('efrvScore').value);
+      var raw = document.getElementById('efrvScore').value.trim();
       var comment = document.getElementById('efrvComment').value;
       var msgEl = document.getElementById('efrvGradeMsg');
-      if (!isFinite(num) || num < 0 || num > 10) { msgEl.style.color = '#dc2626'; msgEl.textContent = 'Điểm phải từ 0 đến 10.'; return; }
+      function say(color, text) { msgEl.style.color = color; msgEl.textContent = text; }
 
-      saveBtn.disabled = true; msgEl.style.color = '#5b6b8c'; msgEl.textContent = 'Đang lưu...';
-      fetch(curOpts.base, {
+      if (raw === '') { say('#dc2626', 'Chưa nhập điểm.'); return; }   // ô trống không được tính là 0
+      var num = Number(raw);
+      if (!isFinite(num) || num < 0 || num > 10) { say('#dc2626', 'Điểm phải từ 0 đến 10.'); return; }
+
+      var opts = curOpts;   // giữ đúng bài đang chấm, kể cả khi cửa sổ bị đóng và mở bài khác
+      saveBtn.disabled = true;
+      say('#5b6b8c', 'Đang lưu...');
+
+      fetch(opts.base, {
         method: 'POST',
-        body: JSON.stringify({ action: 'result.grade', token: curOpts.token, row: curOpts.row, id: curOpts.testId, t: curOpts.t || '', essayScore: num, comment: comment })
+        body: JSON.stringify({ action: 'result.grade', token: opts.token, row: opts.row, id: opts.testId, t: opts.t || '', essayScore: num, comment: comment })
       })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         saveBtn.disabled = false;
-                if (res && res.ok) {
-          msgEl.style.color = '#16a34a';
-          msgEl.textContent = 'Đã lưu điểm!';
-          if (curOpts && typeof curOpts.onSaved === 'function') curOpts.onSaved();
+        if (res && res.ok) {
+          say('#16a34a', 'Đã lưu điểm!');
+          if (typeof opts.onSaved === 'function') opts.onSaved();
+        } else {
+          say('#dc2626', (res && res.message) || 'Lưu thất bại.');
         }
-
-        else { msgEl.style.color = '#dc2626'; msgEl.textContent = (res && res.message) || 'Lưu thất bại.'; }
       })
-      .catch(function () { saveBtn.disabled = false; msgEl.style.color = '#dc2626'; msgEl.textContent = 'Lỗi kết nối.'; });
+      .catch(function () { saveBtn.disabled = false; say('#dc2626', 'Lỗi kết nối.'); });
     };
   }
 
