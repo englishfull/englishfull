@@ -84,7 +84,7 @@
 
   function sheetMedia(S, q, seen) {
     var html = ui.mediaHtml(S, q);
-    if (!/^<audio\b|^<a\b/i.test(html)) return '';
+        if (!/^<(audio|a|iframe)\b/i.test(html)) return '';
     var sig = [q.section, q.part, q.mediaUrl].join('\u0000');
     if (seen[sig]) return '';
     seen[sig] = 1;

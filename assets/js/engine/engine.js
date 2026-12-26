@@ -186,8 +186,12 @@ EF.engine = (function () {
       }
     });
 
-    window.addEventListener('blur', function () {
-      handleExit();
+       window.addEventListener('blur', function () {
+      setTimeout(function () {
+        var el = document.activeElement;
+        if (el && el.tagName === 'IFRAME' && el.classList.contains('drive-player')) return;   // bấm vào trình phát
+        handleExit();
+      }, 100);
     });
 
     window.addEventListener('focus', function () {

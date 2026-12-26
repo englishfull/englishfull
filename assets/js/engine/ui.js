@@ -38,18 +38,21 @@ EF.ui = (function () {
   }
 
   /* Âm thanh / hình ảnh / tài liệu đính kèm của câu hỏi */
-  function mediaHtml(S, q) {
+    function mediaHtml(S, q) {
     var url = String(q.mediaUrl || '');
     if (!/^https?:\/\//i.test(url)) return '';
     if (/\.(mp3|m4a|ogg|wav)(?:$|[?#])/i.test(url)) return '<audio controls preload="metadata" src="' + esc(url) + '"></audio>';
     if (/\.(png|jpe?g|gif|webp|svg)(?:$|[?#])/i.test(url)) {
       return '<img class="exam-image" src="' + esc(url) + '" alt="Hình ảnh trong đề" loading="lazy">';
     }
-    if (S.kind === 'school' && /listening/i.test(String(q.section || ''))) {
-      var drive = url.match(/(?:\/d\/|[?&]id=)([-\w]+)/);
-      var audio = drive ? 'https://drive.google.com/uc?export=download&id=' + drive[1] : url;
-      return '<audio controls preload="metadata" src="' + esc(audio) + '"></audio>';
+    var listening = /listening/i.test(String(q.section || ''));
+    var drive = url.match(/drive\.google\.com\/.*?(?:\/d\/|[?&]id=)([-\w]+)/i);
+    if (listening && drive) {
+      return '<iframe class="drive-player" title="Bài nghe" allow="autoplay" ' +
+        'style="width:100%;height:150px;border:0" ' +
+        'src="https://drive.google.com/file/d/' + drive[1] + '/preview"></iframe>';
     }
+    if (S.kind === 'school' && listening) return '<audio controls preload="metadata" src="' + esc(url) + '"></audio>';
     return '<a class="resource" href="' + esc(url) + '" target="_blank" rel="noopener">Mở tài liệu đính kèm ↗</a>';
   }
 
