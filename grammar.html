@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lý thuyết – EnglishFull</title>
+<style>
+
+  :root{--n9:#061733;--n8:#0a2350;--n7:#0f3170;--blue:#2563eb;--sky:#38bdf8;--bg:#eef2f9;--ink:#0b1b3a;--muted:#5b6b8c;--line:#d9e2f3}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;overflow-x:hidden}
+  body{font-family:'Times New Roman',Times,serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  .site-header{position:sticky;top:0;z-index:60;background:rgba(6,23,51,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.1)}
+  .hd-in{max-width:1120px;margin:0 auto;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .logo{display:flex;align-items:center;gap:10px;color:#fff}
+  .logo svg{width:44px;height:44px;flex:none}
+  .logo b{display:block;font-size:1.2rem;line-height:1.1}
+  .logo small{display:block;font-size:.74rem;opacity:.75;line-height:1.2;font-style:italic}
+  .nav{display:flex;gap:4px}
+  .nav a{color:#dbe7ff;padding:8px 15px;border-radius:99px;font-weight:600;font-size:.93rem}
+  .nav a:hover{background:rgba(255,255,255,.12)}
+  .nav a.on{background:#fff;color:var(--n8)}
+  @media (max-width:520px){.logo small{display:none}.nav a{padding:7px 10px;font-size:.85rem}}
+  .top{color:#fff;text-align:center;padding:48px 16px 96px;background:linear-gradient(135deg,#061733 0%,#0c2a63 55%,#1a4a9c 100%)}
+  .top h1{margin:0 0 6px;font-size:2.4rem}
+  .top p{margin:0;opacity:.9;font-style:italic}
+  .wrap{max-width:1120px;margin:0 auto;padding:18px 14px 48px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:22px}
+  .tabs button{font:inherit;font-weight:700;border:1.5px solid #bcd0f2;background:#fff;color:var(--n7);border-radius:99px;padding:6px 16px;cursor:pointer}
+  .tabs button[aria-pressed="true"]{background:var(--n8);border-color:var(--n8);color:#fff}
+  .msg{text-align:center;color:var(--muted)}
+  .map{overflow-x:auto;padding-bottom:12px}
+  .map ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:center}
+  .map li{display:flex;align-items:center;position:relative;padding:5px 0 5px 26px}
+  .map li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--c,var(--blue))}
+  .map li::after{content:"";position:absolute;left:0;top:50%;width:26px;border-top:2px solid var(--c,var(--blue))}
+  .map li:first-child::before{top:50%}
+  .map li:last-child::before{bottom:50%}
+  .map li:only-child::before{display:none}
+  .node{flex:none;max-width:260px;background:#fff;border:2px solid var(--c,var(--blue));border-radius:12px;padding:7px 13px;font:inherit;color:inherit;text-align:left;white-space:pre-line;overflow-wrap:anywhere}
+  button.node{cursor:pointer;font-weight:700}
+  button.node::after{content:" −";color:var(--c)}
+  button.node[aria-expanded="false"]::after{content:" +"}
+  .link{flex:none;width:26px;border-top:2px solid var(--c,var(--blue))}
+  .map .link+ul>li:only-child{padding-left:0}
+  .map .link+ul>li:only-child::after{display:none}
+  .tree{display:flex;align-items:center;width:max-content;margin:0 auto}
+  .tree>.node{background:var(--n8);border-color:var(--n8);color:#fff;font-size:1.25rem}
+  .tree>.link{border-color:var(--n8)}
+  @media (max-width:700px){
+    .tree,.map li{display:block}
+    .map li{padding:5px 0 5px 18px}
+    .map li::after{width:18px;top:25px}
+    .map li:first-child::before{top:0}
+    .map li:last-child::before{bottom:auto;height:25px}
+    .map li:only-child::before{display:block}
+    .link{display:none}
+    .tree{width:auto}
+    .map ul{margin-left:8px}
+    .node{display:inline-block;max-width:100%}
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="hd-in">
+    <a class="logo" href="index.html" aria-label="EnglishFull – về trang chủ">
+      <svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 18 64 V 28 C 25 24, 38 27, 45 31 V 67 C 38 63, 25 60, 18 64 Z"/>
+          <path d="M 45 31 C 52 27, 65 24, 72 28 V 50"/>
+          <path d="M 45 67 C 52 63, 65 60, 72 64"/>
+          <path d="M 30 40 H 45" stroke-width="6"/>
+          <path d="M 30 51 H 40" stroke-width="6"/>
+          <path d="M 28 51 L 45 51 L 62 33 L 78 17" stroke-width="7"/>
+          <path d="M 64 17 H 78 V 31" stroke-width="7"/>
+        </g>
+      </svg>
+      <span><b>EnglishFull</b><small>Full English is here</small></span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng">
+      <a href="index.html">Trang chủ</a>
+      <a href="grammar.html" class="on">Lý thuyết</a>
+      <a href="exercises.html">Bài tập</a>
+      <a href="history.html">Lịch sử</a>
+      <a href="admin.html" id="navAdmin" hidden>Quản lý</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <h1 style="text-align:center;color:var(--n8);margin:6px 0 14px">Sơ đồ lý thuyết</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="map" id="map"><p class="msg">Đang tải lý thuyết...</p></div>
+</main>
+<script>
+  var BASE = 'https://script.google.com/macros/s/AKfycbwtDxkcEL5lDNPBt0gxe0P59rb2HZacd9z6CVXbHWYlA17s2w2hRcD7UyRVx7PZ1IJn/exec';
+  var COLORS = ['#2563eb','#0f8a6a','#b45309','#be3455','#6d4bc4','#0e7490'];
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;   // textContent: nội dung Sheet không chạy thành HTML
+    return e;
+  }
+  function branch(nodes, depth, color){
+    var ul = el('ul');
+    nodes.forEach(function(n, i){
+      var c = depth ? color : COLORS[i % COLORS.length];
+      var li = el('li'); li.style.setProperty('--c', c);
+      var has = n.children.length > 0;
+      var box = el(has ? 'button' : 'div', 'node', n.text);
+      li.appendChild(box);
+      if (has) {
+        var line = el('span', 'link'), sub = branch(n.children, depth + 1, c);
+        box.type = 'button';
+        function set(open){ box.setAttribute('aria-expanded', open); line.hidden = sub.hidden = !open; sub.style.display = open ? '' : 'none'; }
+        box.onclick = function(){ set(box.getAttribute('aria-expanded') !== 'true'); };
+        li.appendChild(line); li.appendChild(sub);
+        set(depth < 2);
+      }
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+  function draw(topic){
+    var tree = el('div', 'tree');
+    tree.appendChild(el('div', 'node', topic.text));
+    tree.appendChild(el('span', 'link'));
+    tree.appendChild(branch(topic.children, 0));
+    var map = document.getElementById('map'); map.textContent = ''; map.appendChild(tree);
+  }
+  function say(t){ document.getElementById('map').innerHTML = ''; document.getElementById('map').appendChild(el('p', 'msg', t)); }
+
+  try { document.getElementById('navAdmin').hidden = !(localStorage.getItem('ef_token') && localStorage.getItem('ef_mgr') === '1'); } catch (e) {}
+
+  fetch(BASE + '?api=grammar.list').then(function(r){return r.json()}).then(function(d){
+    if (!d.ok) return say('Chưa tải được lý thuyết: ' + (d.message || d.error));
+    // Sheet chỉ có 1 tab: lấy cột đầu làm chủ đề. Nhiều tab: mỗi tab là một chủ đề.
+    var topics = d.tabs.length === 1 ? d.tabs[0].children : d.tabs;
+    if (!topics.length) return say('Sheet lý thuyết chưa có nội dung.');
+    var bar = document.getElementById('tabs');
+    topics.forEach(function(t, i){
+      var b = el('button', '', t.text); b.type = 'button';
+      b.onclick = function(){
+        [].forEach.call(bar.children, function(x){ x.setAttribute('aria-pressed', x === b); });
+        draw(t);
+      };
+      b.setAttribute('aria-pressed', i === 0);
+      bar.appendChild(b);
+    });
+    draw(topics[0]);
+  }).catch(function(){ say('Không kết nối được máy chủ. Hãy tải lại trang.'); });
+</script>
+</body>
+</html>
