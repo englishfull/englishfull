@@ -102,7 +102,7 @@
 <script src="review.js"></script>
 <script>
   var BASE = 'https://script.google.com/macros/s/AKfycbwtDxkcEL5lDNPBt0gxe0P59rb2HZacd9z6CVXbHWYlA17s2w2hRcD7UyRVx7PZ1IJn/exec';
-  var CUR = {att: [], user: null};
+    var CUR = {att: [], user: null, sub: ''};
   var TOK = '', OV = null, NAMES = {}, sortBy = 'last', query = '';
 
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -306,10 +306,15 @@
       var cell = (!a.row || isDict)
         ? '<span class="muted">–</span>'
         : '<button type="button" class="lnk" data-k="' + i + '">Xem chi tiết ›</button>';
-      h += '<tr><td class="muted">' + esc(fmtDate(a.t)) + '</td><td class="n">' + esc(nm(a.id)) + '</td>' +
+            var hasEssay = a.essayScore !== 'chưa có' && a.essayScore != null && isFinite(Number(a.essayScore));
+      var essayCell = hasEssay
+        ? '<span class="pill" style="background:' + col(Number(a.essayScore) * 10) + '">' + esc(a.essayScore) + '/10</span>'
+        : (a.manualPending ? '<span class="muted">Chờ chấm</span>' : '—');
 
+      h += '<tr><td class="muted">' + esc(fmtDate(a.t)) + '</td><td class="n">' + esc(nm(a.id)) + '</td>' +
            '<td>' + (p === null ? '<span class="muted">Chờ chấm</span>' : '<span class="pill" style="background:' + col(p) + '">' + a.score + '/' + a.total + ' · ' + p + '%</span>') + '</td>' +
-           '<td>' + (a.manualPending ? '<span class="muted">Chờ chấm</span>' : '—') + '</td><td>' + fmtDur(a.dur) + '</td><td>' + cell + '</td></tr>';
+           '<td>' + essayCell + '</td><td>' + fmtDur(a.dur) + '</td><td>' + cell + '</td></tr>';
+
     }
     show(h + '</tbody></table></div></section>');
     window.scrollTo(0, 0);
@@ -318,7 +323,8 @@
   document.getElementById('app').addEventListener('click', function(e){
     var b = e.target.closest('button.lnk[data-k]'); if (!b) return;
     var a = CUR.att[+b.getAttribute('data-k')]; if (!a) return;
-        EFReview.open({base: BASE, token: TOK, row: a.row, testId: a.id, title: nm(a.id), score: a.score, total: a.total, when: fmtDate(a.t), who: CUR.user && CUR.user.name, t: a.t});
+            EFReview.open({base: BASE, token: TOK, row: a.row, testId: a.id, title: nm(a.id), score: a.score, total: a.total, when: fmtDate(a.t), who: CUR.user && CUR.user.name, t: a.t, onSaved: function(){ if (CUR.sub) openUser(CUR.sub); }});
+
 
   });
   init();

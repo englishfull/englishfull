@@ -247,7 +247,12 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         saveBtn.disabled = false;
-        if (res && res.ok) { msgEl.style.color = '#16a34a'; msgEl.textContent = 'Đã lưu điểm!'; }
+                if (res && res.ok) {
+          msgEl.style.color = '#16a34a';
+          msgEl.textContent = 'Đã lưu điểm!';
+          if (curOpts && typeof curOpts.onSaved === 'function') curOpts.onSaved();
+        }
+
         else { msgEl.style.color = '#dc2626'; msgEl.textContent = (res && res.message) || 'Lưu thất bại.'; }
       })
       .catch(function () { saveBtn.disabled = false; msgEl.style.color = '#dc2626'; msgEl.textContent = 'Lỗi kết nối.'; });
