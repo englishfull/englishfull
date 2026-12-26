@@ -318,7 +318,8 @@
   document.getElementById('app').addEventListener('click', function(e){
     var b = e.target.closest('button.lnk[data-k]'); if (!b) return;
     var a = CUR.att[+b.getAttribute('data-k')]; if (!a) return;
-    EFReview.open({base: BASE, token: TOK, row: a.row, testId: a.id, title: nm(a.id), score: a.score, total: a.total, when: fmtDate(a.t), who: CUR.user && CUR.user.name});
+        EFReview.open({base: BASE, token: TOK, row: a.row, testId: a.id, title: nm(a.id), score: a.score, total: a.total, when: fmtDate(a.t), who: CUR.user && CUR.user.name, t: a.t});
+
   });
   init();
 </script>

@@ -29,9 +29,19 @@
     '.efrv-line .bad{color:#b91c1c}.efrv-line .ok{color:#166534}' +
     '.efrv-note{color:#5b6b8c;font-size:.9rem;font-style:italic;margin:6px 0}' +
     '.efrv-x2{margin-top:8px;padding:10px 12px;border-radius:10px;background:#f3f7ff;border-left:4px solid #38bdf8}' +
+        '.efrv-q.essay{border-left-color:#2563eb}' +
+    '.efrv-essay-ans{margin-top:8px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;overflow-wrap:anywhere}' +
+    '.efrv-grade{margin-top:16px;padding:16px;border-radius:14px;background:#f3f7ff;border:1.5px solid #bcd0f2}' +
+    '.efrv-grade h3{margin:0 0 10px;font-size:1.05rem;color:#0a2350}' +
+    '.efrv-grow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}' +
+    '.efrv-grow input{width:110px;padding:8px 10px;border:1.5px solid #bcd0f2;border-radius:10px;font:inherit}' +
+    '.efrv-grade textarea{width:100%;box-sizing:border-box;min-height:76px;padding:9px 12px;border:1.5px solid #bcd0f2;border-radius:10px;font:inherit;margin-bottom:10px}' +
+    '.efrv-gbtn{background:#0f3170;color:#fff;border:0;border-radius:10px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}' +
+
     '@media (max-width:520px){.efrv-hd,.efrv-body{padding-left:14px;padding-right:14px}.efrv-o{flex-wrap:wrap}}';
 
-  var overlay = null, lastFocus = null;
+    var overlay = null, lastFocus = null, curOpts = null;
+
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
@@ -83,9 +93,11 @@
   }
   function setBody(h) { var b = document.getElementById('efrvBody'); if (b) b.innerHTML = h; }
 
-  function shell(o) {
+    function shell(o) {
     addCss(); close();
+    curOpts = o;
     lastFocus = document.activeElement;
+
     var meta = [o.who, o.when, (o.score != null && o.total != null) ? ('Điểm ' + o.score + '/' + o.total) : '']
       .filter(Boolean).map(esc).join(' · ');
     overlay = document.createElement('div');
@@ -156,26 +168,92 @@
   }
 
 
-    // 2. Trường hợp học sinh không làm sai câu nào hoặc bài đang chờ chấm
+      var isManager = !!(curOpts && (curOpts.isManager || /(?:^|\/)admin\.html(?:$|\?|#)/i.test(location.pathname)));
+  var essayTypes = { essay: 1, writing: 1, speaking: 1, long_answer: 1 };
+  var map = {}, essayItems = [];
+
+  (q.data || []).forEach(function (it, i) {
+    it.no = i + 1;
+    map[String(it.id)] = it;
+    if (essayTypes[String(it.type || '').trim().toLowerCase()]) essayItems.push(it);
+  });
+
+  // 2. Danh sách câu sai (phần tự động)
   if (!wrong.length) {
-    var isPending = /^chờ chấm/i.test(String(d.wrong || '').trim());
-    h += '<div class="efrv-state">' + (isPending ? 'Bài tự luận đang chờ chấm.' : 'Lần làm này không có câu sai. 🎉') + '</div>';
-    return setBody(h);
+    if (d.manualPending) {
+      h += '<div class="efrv-state">Bài tự luận đang chờ chấm.</div>';
+    } else if (!essayItems.length) {
+      h += '<div class="efrv-state">Lần làm này không có câu sai. 🎉</div>';
+    }
+  } else {
+    var items = [], gone = 0;
+    wrong.forEach(function (id) { if (map[id]) items.push(map[id]); else gone++; });
+
+    h += '<p class="efrv-sum">' + wrong.length + ' câu sai</p>';
+    items.forEach(function (it) { h += renderQuestion(it, ans); });
+    if (gone) h += '<div class="efrv-note">' + gone + ' câu sai không còn trong ngân hàng câu hỏi (đề đã được chỉnh sửa).</div>';
   }
 
+  // 3. Phần bài tự luận & khung chấm điểm (hiện cả khi không có câu sai)
+  if (essayItems.length || d.manualPending || (d.essayScore !== 'chưa có' && d.essayScore != null) || d.comment) {
+    if (essayItems.length) {
+      h += '<p class="efrv-sum">Phần tự luận (' + essayItems.length + ' câu)</p>';
+      essayItems.forEach(function (it) {
+        var has = Object.prototype.hasOwnProperty.call(ans, String(it.id));
+        var ua = has ? String(ans[it.id]) : '';
+        var uaHtml = ua.trim() ? esc(ua).replace(/\r\n?/g, '\n').replace(/\n/g, '<br>') : '<span class="efrv-note">(bỏ trống)</span>';
+        h += '<div class="efrv-q essay"><div class="efrv-qh"><div class="efrv-no">' + it.no + '</div><div class="efrv-qt">' + clean(it.question) +
+             (it.topic ? '<span class="efrv-topic">' + esc(it.topic) + '</span>' : '') + '</div></div>' +
+             '<div class="efrv-essay-ans"><b>Bài viết của học viên:</b><div style="margin-top:4px">' + uaHtml + '</div></div>' +
+             (it.explanation ? '<div class="efrv-x2"><b>Gợi ý:</b> ' + clean(it.explanation) + '</div>' : '') + '</div>';
+      });
+    }
 
-  // 3. Hiển thị danh sách các câu sai
-  var map = {};
-  (q.data || []).forEach(function (it, i) { it.no = i + 1; map[String(it.id)] = it; });
-
-  var items = [], gone = 0;
-  wrong.forEach(function (id) { if (map[id]) items.push(map[id]); else gone++; });
-
-  h += '<p class="efrv-sum">' + wrong.length + ' câu sai</p>';
-  items.forEach(function (it) { h += renderQuestion(it, ans); });
-  if (gone) h += '<div class="efrv-note">' + gone + ' câu sai không còn trong ngân hàng câu hỏi (đề đã được chỉnh sửa).</div>';
+    if (isManager) {
+      var initScore = (d.essayScore !== 'chưa có' && d.essayScore != null && isFinite(Number(d.essayScore))) ? String(d.essayScore) : '';
+      h += '<div class="efrv-grade"><h3>Chấm điểm phần tự luận</h3>' +
+           '<div class="efrv-grow"><label for="efrvScore"><b>Điểm tự luận (0–10):</b></label>' +
+           '<input id="efrvScore" type="number" min="0" max="10" step="0.25" value="' + esc(initScore) + '"></div>' +
+           '<textarea id="efrvComment" placeholder="Nhận xét bài làm...">' + esc(d.comment || '') + '</textarea>' +
+           '<button type="button" class="efrv-gbtn" id="efrvSaveGrade">Lưu điểm</button>' +
+           '<span id="efrvGradeMsg" style="margin-left:10px;font-weight:700"></span></div>';
+    } else {
+      h += '<div class="efrv-grade"><h3>Kết quả chấm tự luận</h3>';
+      if (d.manualPending) {
+        h += '<div class="efrv-note">Bài tự luận đang chờ chấm.</div>';
+      } else {
+        h += '<div><b>Điểm tự luận:</b> ' + esc(d.essayScore != null ? d.essayScore : 'chưa có') + (d.essayScore !== 'chưa có' && d.essayScore != null ? '/10' : '') + '</div>';
+        if (d.comment) h += '<div style="margin-top:6px"><b>Nhận xét:</b><div>' + esc(d.comment).replace(/\r\n?/g, '\n').replace(/\n/g, '<br>') + '</div></div>';
+      }
+      h += '</div>';
+    }
+  }
 
   setBody(h);
+
+  var saveBtn = document.getElementById('efrvSaveGrade');
+  if (saveBtn) {
+    saveBtn.onclick = function () {
+      var num = Number(document.getElementById('efrvScore').value);
+      var comment = document.getElementById('efrvComment').value;
+      var msgEl = document.getElementById('efrvGradeMsg');
+      if (!isFinite(num) || num < 0 || num > 10) { msgEl.style.color = '#dc2626'; msgEl.textContent = 'Điểm phải từ 0 đến 10.'; return; }
+
+      saveBtn.disabled = true; msgEl.style.color = '#5b6b8c'; msgEl.textContent = 'Đang lưu...';
+      fetch(curOpts.base, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'result.grade', token: curOpts.token, row: curOpts.row, id: curOpts.testId, t: curOpts.t || '', essayScore: num, comment: comment })
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        saveBtn.disabled = false;
+        if (res && res.ok) { msgEl.style.color = '#16a34a'; msgEl.textContent = 'Đã lưu điểm!'; }
+        else { msgEl.style.color = '#dc2626'; msgEl.textContent = (res && res.message) || 'Lưu thất bại.'; }
+      })
+      .catch(function () { saveBtn.disabled = false; msgEl.style.color = '#dc2626'; msgEl.textContent = 'Lỗi kết nối.'; });
+    };
+  }
+
 }
 
   function open(o) {
