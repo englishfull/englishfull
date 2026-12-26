@@ -63,9 +63,10 @@
   function optBody(o) { return String(o).replace(/^[A-Za-z]\s*[.)]\s*/, ''); }
   function parseWrong(s) {
     s = String(s == null ? '' : s).trim();
-    if (!s || /^không có/i.test(s)) return [];
+    if (!s || /^(không có|chờ chấm)/i.test(s)) return [];
     return s.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
   }
+
 
   function addCss() {
     if (document.getElementById('efrv-css')) return;
@@ -93,7 +94,7 @@
       '<div class="efrv-box" role="dialog" aria-modal="true" aria-labelledby="efrvT">' +
       '<div class="efrv-hd"><div><h2 id="efrvT">' + esc(o.title || 'Bài làm') + '</h2><div class="efrv-meta">' + meta + '</div></div>' +
       '<button type="button" class="efrv-x" aria-label="Đóng">×</button></div>' +
-      '<div class="efrv-body" id="efrvBody"><div class="efrv-state">Đang tải các câu sai...</div></div></div>';
+            '<div class="efrv-body" id="efrvBody"><div class="efrv-state">Đang tải bài làm...</div></div></div>';
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
     overlay.querySelector('.efrv-x').onclick = close;
     document.body.appendChild(overlay);
@@ -155,11 +156,13 @@
   }
 
 
-  // 2. Trường hợp học sinh không làm sai câu nào
+    // 2. Trường hợp học sinh không làm sai câu nào hoặc bài đang chờ chấm
   if (!wrong.length) {
-    h += '<div class="efrv-state">Lần làm này không có câu sai. 🎉</div>';
+    var isPending = /^chờ chấm/i.test(String(d.wrong || '').trim());
+    h += '<div class="efrv-state">' + (isPending ? 'Bài tự luận đang chờ chấm.' : 'Lần làm này không có câu sai. 🎉') + '</div>';
     return setBody(h);
   }
+
 
   // 3. Hiển thị danh sách các câu sai
   var map = {};
